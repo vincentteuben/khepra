@@ -57,3 +57,16 @@ Run `node tools/render-stage1.mjs && node test/stage1.test.mjs` to reproduce and
 [Persistent KHEPRA + RAITH crown](demo/raith-persistent.html) automatically reads the existing 69-byte Stage 0 record and the pinned 57,806-byte RAITH installation from their respective IndexedDB databases, using read-only transactions. It validates Stage 0 FNV-1a and actual return 0x1337, then validates RAITH manifest, SHA-256/FNV-1a, zero imports and ABI before presenting the real KEHMRA framebuffer. No binary payload in the template, fetch, installation or writes. Missing records fail closed. Existing inline and network demos are unchanged. The JavaScript loader orchestrates the chain; Stage 0 WASM does not itself access IndexedDB.
 
 Observed 2026-12-10: Stage 0 alone booted from persistent storage in a separate ChatGPT iPad conversation, returning 4919 three times (51, 9, 5 ms; user screenshots). Combined RAITH boot and app restart persistence remain unverified on the real host. CI exercises a mock IndexedDB and real WASM, not browser persistence. Run `node test/persistent.test.mjs`.
+
+## Stage 1.3 — KHEPRA Module Manager
+
+KHEPRA owns the module store `KHEPRA_BOOT / modules`. Existing `stage0-v1` is preserved, and the pinned RAITH Crown Micro is installed under `raith-v1` (57,806 bytes). Stage 1.2's two-database iPad test returned 0x1337 for Stage 0 but reported RAITH_GPU missing; this does not prove deletion or cross-host availability. Stage 1.3 no longer depends on RAITH_GPU.
+
+- [Inline installer](demo/raith-install-inline.html): exact gzip Base64, offline, one explicit INSTALL RAITH click; large handoff.
+- [File installer](demo/raith-install-file.html): choose original raith.wasm, then explicitly click INSTALL RAITH; no network from the app.
+- [Network installer](demo/raith-install-network.html): explicit click downloads only the pinned public payload; no fallback.
+- [Managed crown launcher](demo/raith-managed.html): automatic read-only Stage 0 then RAITH boot, no embedded WASM, fetch or installation. Requires both records in the same accessible host storage context.
+
+The host-side API separates storage/read.js (read/exists/list/load/verify) from storage/install.js and write-core.js (install). Manifests include a versioned key, schema, ABI, kind, byte count, SHA-256 and FNV-1a. exists reports presence only; list returns keys; load requires a pinned expected manifest and verifies bytes and zero imports. install verifies before opening storage, optionally validates ABI (required for the RAITH installer), atomically adds without overwriting existing modules, then verifies readback. A different or corrupt record at the same key fails closed; use a new versioned key for upgrades. No storage boundary bypass or automatic transport switching. Stage 0 continues using its original validated legacy record; on a fresh host it must first be provisioned separately. CI mocks storage and uses genuine WASM; real-host managed installation and fresh-chat boot remain unverified.
+
+Generate demos with `node tools/render-managed.mjs`, then run `node test/managed.test.mjs`.

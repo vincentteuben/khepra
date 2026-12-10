@@ -16,6 +16,8 @@ jobs:
       - run: node tools/render-stage1.mjs
       - run: node test/stage1.test.mjs
       - run: node test/persistent.test.mjs
+      - run: node tools/render-managed.mjs
+      - run: node test/managed.test.mjs
       - run: node tools/render-transport.mjs
       - run: node test/transport.test.mjs
       - uses: actions/upload-artifact@v4
