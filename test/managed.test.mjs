@@ -33,11 +33,13 @@ async function run({missingStage=false,missingRaith=false,badStage=false,badRait
 const ok=await run();
 assert.match(ok.nodes.status.textContent,/PASS \| KHEPRA STAGE 0/);
 assert.match(ok.nodes.status.textContent,/REAL KEHMRA FIRST FRAME/);
-assert.equal(ok.nodes.magic.textContent,"0x1337");assert.equal(ok.draws.length,1);
+assert.equal(ok.nodes.magic.textContent,"0x1337");
+assert.equal(ok.nodes.boot.hidden,true);assert.equal(ok.nodes.diagnostics.open,false);assert.equal(ok.nodes.screen.style.display,"block");assert.match(ok.nodes.state.textContent,/GPU ACTIVE · \d+ ms/);
+assert.ok(html.indexOf('<canvas id="screen"')<html.indexOf('<div id="bar"'));assert.equal(ok.draws.length,1);
 assert.ok(ok.draws[0].some((x,i)=>i%4!==3&&x!==ok.draws[0][0]));
 assert.deepEqual(ok.calls,["KHEPRA_BOOT/modules","close:KHEPRA_BOOT","KHEPRA_BOOT/modules","close:KHEPRA_BOOT"]);
 for(const options of [{missingStage:true},{missingRaith:true},{badStage:true},{badRaith:true}]){
- const r=await run(options);assert.match(r.nodes.status.textContent,/FAIL \|/);assert.equal(r.draws.length,0);
+ const r=await run(options);assert.match(r.nodes.status.textContent,/FAIL \|/);assert.equal(r.draws.length,0);assert.equal(r.nodes.boot.hidden,false);assert.equal(r.nodes.diagnostics.open,true);assert.equal(r.nodes.screen.style.display,"none");
  if(options.missingStage||options.badStage)assert.ok(r.calls.filter(x=>x==="KHEPRA_BOOT/modules").length<=1);
  if(options.missingStage)assert.ok(r.calls.includes("abort-create:KHEPRA_BOOT"));
  if(options.missingRaith)assert.match(r.nodes.status.textContent,/Module not installed: raith-v1/);

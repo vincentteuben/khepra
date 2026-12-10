@@ -51,3 +51,14 @@ assert.equal(await t.assemble(),packed);assert.equal(await t.install(checkRaith)
 assert.equal(data.get("raith-v1").bytes.length,expected.module.bytes);assert.equal(data.get("stage0-v1").bytes.length,69);
 const w=writes;assert.equal(await t.install(checkRaith),"already installed");assert.equal(writes,w);
 console.log("PASS | exact chunks, out-of-order/resume, duplicate, corrupt/missing rejection, genuine RAITH installation and readback");
+
+// Exercise actual collector handlers against the already populated mock store.
+const nodes={};let clipboardReads=0;
+const document={getElementById(id){return nodes[id]??={value:"",textContent:"",disabled:false}}};
+new Script(source).runInNewContext({...ctx,document,navigator:{clipboard:{async readText(){clipboardReads++;return packed}}},performance});
+const settled=async()=>{for(let i=0;i<200&&nodes.refresh.disabled;i++)await new Promise(r=>setTimeout(r,5));assert.equal(nodes.refresh.disabled,false)};
+await settled();assert.equal(clipboardReads,0);
+const beforeUi=writes;await nodes.paste.onclick();assert.equal(clipboardReads,1);assert.equal(nodes.input.value,packed);assert.equal(writes,beforeUi);
+nodes["payload-file"].files=[{size:packed.length,async text(){return packed}}];await nodes["payload-file"].onchange();assert.equal(nodes.input.value,packed);assert.equal(writes,beforeUi);
+await nodes["save-install"].onclick();assert.match(nodes.status.textContent,/PASS \| already installed/);assert.equal(writes,beforeUi);
+console.log("PASS | explicit clipboard and file input, combined save/install, no writes on mount or import");

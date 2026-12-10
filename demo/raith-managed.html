@@ -1,26 +1,15 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>KHEPRA | Managed RAITH Stage 1</title>
-<style>body{margin:0;background:#090b0e;color:#c6a45e;font:14px monospace}main{max-width:800px;margin:auto;padding:16px;text-align:center}svg{width:130px}h1{letter-spacing:.35em}button{font:inherit;padding:15px;width:100%;border:1px solid #c6a45e;background:#18150e;color:#c6a45e;border-radius:6px;cursor:pointer}pre{text-align:left;white-space:pre-wrap;color:#b5ac99;overflow-wrap:anywhere}canvas{width:100%;height:auto;touch-action:none;display:none;background:white}#magic{font-size:28px;color:#86efac;margin:12px}</style></head>
-<body><main><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 145" role="img" aria-labelledby="title">
-<title id="title">KHEPRA — eye of awakening</title>
-<g fill="none" stroke="#c6a45e" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round">
-<path d="M150 8 L222 130 L78 130 Z"/>
-<path d="M103 89 Q150 45 197 89 Q150 133 103 89Z"/>
-<circle cx="150" cy="89" r="20"/>
-<circle cx="150" cy="89" r="8" fill="#c6a45e"/>
-<path d="M76.70 62.32 L65.43 58.22"/>
-<path d="M85.34 45.38 L75.39 38.67"/>
-<path d="M97.81 31.03 L89.78 22.12"/>
-<path d="M113.38 20.13 L107.75 9.53"/>
-<path d="M131.13 13.32 L128.23 1.67"/>
-<path d="M150.00 11.00 L150.00 -1.00"/>
-<path d="M168.87 13.32 L171.77 1.67"/>
-<path d="M186.62 20.13 L192.25 9.53"/>
-<path d="M202.19 31.03 L210.22 22.12"/>
-<path d="M214.66 45.38 L224.61 38.67"/>
-<path d="M223.30 62.32 L234.57 58.22"/>
-</g></svg>
-<h1>KHEPRA</h1><p>STAGE 1.3 · MANAGED RAITH / KEHMRA CROWN</p><p id="transport"></p><button id="boot">BOOT KHEPRA + RAITH</button><div id="magic"></div><canvas id="screen" width="800" height="480" tabindex="0"></canvas><pre id="status" role="status">WAITING FOR BOOT</pre></main>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>KHEPRA | Managed RAITH Stage 1.5</title>
+<style>
+body{margin:0;background:#090b0e;color:#c6a45e;font:12px monospace}main{max-width:800px;margin:auto;padding:6px;text-align:center;box-sizing:border-box}
+#bar{display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:26px;flex-wrap:wrap}
+#state{color:#86efac}button{font:inherit;padding:5px 9px;border:1px solid #c6a45e;background:#18150e;color:#c6a45e;border-radius:4px;cursor:pointer}
+canvas{display:none;margin:0 auto;width:min(100%,533px);max-width:100%;height:auto;max-height:320px;aspect-ratio:5/3;object-fit:contain;touch-action:none;background:white}
+@supports(width: min(100%, 1px)){canvas{width:min(100%,533px,max(100px,calc((100vh - 40px)*5/3)))}}
+details{text-align:left;margin-top:3px}summary{cursor:pointer;color:#b5ac99}pre{text-align:left;white-space:pre-wrap;color:#b5ac99;overflow-wrap:anywhere;max-height:160px;overflow:auto;margin:4px 0}
+#magic{color:#86efac}[hidden]{display:none!important}
+</style></head>
+<body><main><canvas id="screen" width="800" height="480" tabindex="0" aria-label="RAITH framebuffer, interactive KEHMRA crown"></canvas><div id="bar"><span>KHEPRA / RAITH <span id="magic"></span></span><span id="state" role="status">BOOTING</span><button id="boot">RETRY BOOT</button></div><details id="diagnostics"><summary>Boot diagnostics</summary><p id="transport"></p><pre id="status">WAITING FOR BOOT</pre></details></main>
 <script>
 (()=>{
 const expected = {"schema":1,"abi":1,"kind":"crown","bytes":57806,"fnv1a32":"114625f6","sha256":"9e31f26e61179d6ad270f8850c05c87fc4dafc3813265c92d0f3478bfc9b85ec","gzipBase64Chars":42336,"upstreamBlob":"c8739e1d11f312a744a2a7e868380f8b85c09388","upstream":"https://github.com/vincentteuben/raith/blob/llm-dist/crown/raith-crown-mobile.html","key":"raith-v1"};
@@ -93,12 +82,13 @@ async function byteArray(v,depth=0){
 }
 function fnv32(bytes){let h=2166136261;for(const x of bytes)h=Math.imul(h^x,16777619)>>>0;return h.toString(16).padStart(8,"0")}
 const button=document.getElementById("boot"), status=document.getElementById("status"), magic=document.getElementById("magic"), c=document.getElementById("screen");
+const state=document.getElementById("state"),diagnostics=document.getElementById("diagnostics");
 document.getElementById("transport").textContent=mode;
 let running=false, raf=0;
 button.onclick=async()=>{
- if(running)return;running=true;button.disabled=true;magic.textContent="";c.style.display="none";
+ if(running)return;running=true;button.disabled=true;button.hidden=true;diagnostics.open=false;state.textContent="BOOTING";magic.textContent="";c.style.display="none";
  const lines=["TRANSPORT: "+mode]; const log=s=>{lines.push(s);status.textContent=lines.join("\n")};
- const fail=e=>{cancelAnimationFrame(raf);running=false;button.disabled=false;button.textContent="RETRY BOOT";log("FAIL | "+String(e))};
+ const fail=e=>{cancelAnimationFrame(raf);running=false;button.disabled=false;button.hidden=false;button.textContent="RETRY BOOT";state.textContent="BOOT FAILED";diagnostics.open=true;c.style.display="none";log("FAIL | "+String(e))};
  const t0=performance.now();
  try {
   if(typeof indexedDB==="undefined")throw Error("IndexedDB unavailable");
@@ -142,7 +132,7 @@ button.onclick=async()=>{
    const p=new Uint8Array(e.memory.buffer,e.llm_pixels(),w*h*2);
    for(let j=0;j<w*h;j++){const v=p[2*j]*256+p[2*j+1];img.data[4*j]=((v>>11)&31)*255/31;img.data[4*j+1]=((v>>5)&63)*255/63;img.data[4*j+2]=(v&31)*255/31;img.data[4*j+3]=255}
    ctx.putImageData(img,0,0);
-   if(first){first=false;c.style.display="block";button.textContent="RAITH RUNNING";log("PASS | REAL KEHMRA FIRST FRAME | 800 x 480 RGB565");log("BOOT "+Math.round(performance.now()-t0)+" ms")}
+   if(first){first=false;c.style.display="block";button.hidden=true;const ms=Math.round(performance.now()-t0);state.textContent="GPU ACTIVE · "+ms+" ms";log("PASS | REAL KEHMRA FIRST FRAME | 800 x 480 RGB565");log("BOOT "+ms+" ms")}
    raf=requestAnimationFrame(frame);
   }catch(e){fail(e)}}
   frame(performance.now());
