@@ -33,7 +33,17 @@ Stage 0 uses inline byte transport only: no network requests, storage, canvas, i
 | --- | --- |
 | Node.js | Local real WASM execution verified |
 | Browser | Demo provided; device test pending |
-| ChatGPT desktop / Android / iPad | Pending |
+| ChatGPT Android (fresh chat) | Stage 0 PASS, user screenshot 2026-12-10 |
+| ChatGPT desktop / iPad | Pending |
 | Claude / Gemini | Pending |
 
 The checked-in demo uses a 69-byte compiler output; different Clang versions may emit different valid bytes. Future work: transport negotiation, size sweeps, integrity verification, optional storage and generic kernel handoff. No claim of cross-host persistence or universal execution until verified.
+
+## Stage 1 — RAITH crown
+
+Exact upstream RAITH crown WASM, 57,806 bytes, compressed to 31,752 bytes (42,336 Base64 characters). Provenance and checksums are in [payload/manifest.json](payload/manifest.json). Stage 0 executes first, followed by transport, decompression, SHA-256/FNV-1a, compilation, zero imports, ABI verification and actual KEHMRA first frame. No IndexedDB or alternative renderer.
+
+- [Inline demo](demo/raith-inline.html): no network, embedded original gzip payload; requires faithful large interactive HTML handoff.
+- [Network demo](demo/raith-network.html): compact HTML, explicit click fetches the public Base64 payload from this repository; requires host network permission. No automatic fallback; transport failures are reported honestly.
+
+Run `node tools/render-stage1.mjs && node test/stage1.test.mjs` to reproduce and verify both. CI checks the real WASM crown framebuffer; browser/LLM host execution is a separate manual test. SHA-256 capability is required for Stage 1. No persistence or RAITH repository changes yet.

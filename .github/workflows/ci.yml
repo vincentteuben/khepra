@@ -1,4 +1,4 @@
-name: KHEPRA Stage 0
+name: KHEPRA Stage 0 + Stage 1
 on:
   push:
   pull_request:
@@ -13,7 +13,9 @@ jobs:
       - run: sudo apt-get update && sudo apt-get install -y clang lld
       - run: bash build.sh
       - run: node test/boot.test.mjs
+      - run: node tools/render-stage1.mjs
+      - run: node test/stage1.test.mjs
       - uses: actions/upload-artifact@v4
         with:
-          name: khepra-stage0
+          name: khepra-build
           path: dist/
