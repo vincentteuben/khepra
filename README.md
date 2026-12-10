@@ -27,14 +27,14 @@ Open `dist/khepra.html` in a browser, or use the checked-in [stage-0 demo](demo/
 
 Host -> transport adapter -> WASM compile -> instantiate -> boot contract -> future kernel handoff.
 
-Stage 0 uses inline byte transport only: no network requests, storage, canvas, installer, or RAITH dependencies. Host support must be measured, not inferred from the host name.
+The original Stage 0 demo uses inline byte transport: no network requests, storage, canvas, installer, or RAITH dependencies. Host support must be measured, not inferred from the host name.
 
 | Host | Status |
 | --- | --- |
 | Node.js | Local real WASM execution verified |
 | Browser | Demo provided; device test pending |
 | ChatGPT Android (fresh chat) | Stage 0 PASS, user screenshot 2026-12-10 |
-| ChatGPT desktop / iPad | Pending |
+| ChatGPT iPad | Persistent Stage 0 PASS (separate chat; 51 / 9 / 5 ms) |
 | Claude / Gemini | Pending |
 
 The checked-in demo uses a 69-byte compiler output; different Clang versions may emit different valid bytes. Future work: transport negotiation, size sweeps, integrity verification, optional storage and generic kernel handoff. No claim of cross-host persistence or universal execution until verified.
@@ -51,3 +51,9 @@ Run `node tools/render-stage1.mjs && node test/stage1.test.mjs` to reproduce and
 ## Stage 1.1 — Transport Lab
 
 [Transport Lab](transport/README.md) isolates real byte handoff from local WASM execution with 13 sizes, indexed chunked and single-block inline fixtures, a separate local control and exact-byte verification. Android observations are recorded; no transport limit is assumed. RAITH remains unchanged.
+
+## Stage 1.2 — persistent boot
+
+[Persistent KHEPRA + RAITH crown](demo/raith-persistent.html) automatically reads the existing 69-byte Stage 0 record and the pinned 57,806-byte RAITH installation from their respective IndexedDB databases, using read-only transactions. It validates Stage 0 FNV-1a and actual return 0x1337, then validates RAITH manifest, SHA-256/FNV-1a, zero imports and ABI before presenting the real KEHMRA framebuffer. No binary payload in the template, fetch, installation or writes. Missing records fail closed. Existing inline and network demos are unchanged. The JavaScript loader orchestrates the chain; Stage 0 WASM does not itself access IndexedDB.
+
+Observed 2026-12-10: Stage 0 alone booted from persistent storage in a separate ChatGPT iPad conversation, returning 4919 three times (51, 9, 5 ms; user screenshots). Combined RAITH boot and app restart persistence remain unverified on the real host. CI exercises a mock IndexedDB and real WASM, not browser persistence. Run `node test/persistent.test.mjs`.
