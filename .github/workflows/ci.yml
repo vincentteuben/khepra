@@ -1,0 +1,19 @@
+name: KHEPRA Stage 0
+on:
+  push:
+  pull_request:
+jobs:
+  boot:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: sudo apt-get update && sudo apt-get install -y clang lld
+      - run: bash build.sh
+      - run: node test/boot.test.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: khepra-stage0
+          path: dist/
