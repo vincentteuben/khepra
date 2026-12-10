@@ -18,6 +18,8 @@ jobs:
       - run: node test/persistent.test.mjs
       - run: node tools/render-managed.mjs
       - run: node test/managed.test.mjs
+      - run: node tools/render-chunks.mjs
+      - run: node test/chunks.test.mjs
       - run: node tools/render-transport.mjs
       - run: node test/transport.test.mjs
       - uses: actions/upload-artifact@v4
