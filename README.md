@@ -47,3 +47,7 @@ Exact upstream RAITH crown WASM, 57,806 bytes, compressed to 31,752 bytes (42,33
 - [Network demo](demo/raith-network.html): compact HTML, explicit click fetches the public Base64 payload from this repository; requires host network permission. No automatic fallback; transport failures are reported honestly.
 
 Run `node tools/render-stage1.mjs && node test/stage1.test.mjs` to reproduce and verify both. CI checks the real WASM crown framebuffer; browser/LLM host execution is a separate manual test. SHA-256 capability is required for Stage 1. No persistence or RAITH repository changes yet.
+
+## Stage 1.1 — Transport Lab
+
+[Transport Lab](transport/README.md) isolates real byte handoff from local WASM execution with 13 sizes, indexed chunked and single-block inline fixtures, a separate local control and exact-byte verification. Android observations are recorded; no transport limit is assumed. RAITH remains unchanged.

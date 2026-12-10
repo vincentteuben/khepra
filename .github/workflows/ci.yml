@@ -1,4 +1,4 @@
-name: KHEPRA Stage 0 + Stage 1
+name: KHEPRA Stage 0 + Stage 1 + Transport Lab
 on:
   push:
   pull_request:
@@ -15,6 +15,8 @@ jobs:
       - run: node test/boot.test.mjs
       - run: node tools/render-stage1.mjs
       - run: node test/stage1.test.mjs
+      - run: node tools/render-transport.mjs
+      - run: node test/transport.test.mjs
       - uses: actions/upload-artifact@v4
         with:
           name: khepra-build
